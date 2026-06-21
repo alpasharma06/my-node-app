@@ -1,0 +1,48 @@
+name: OpenShift CI/CD
+
+on:
+  push:
+    branches:
+      - dev
+      - stage
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Docker image
+        run: |
+          IMAGE_TAG=${{ github.ref_name }}
+          docker build -t quay.io/${{ secrets.OPENSHIFT_NAMESPACE }}/my-node-app:$IMAGE_TAG .
+
+      - name: Push image
+        run: |
+          echo "${{ secrets.QUAY_PASSWORD }}" | docker login quay.io -u ${{ secrets.QUAY_USERNAME }} --password-stdin
+          IMAGE_TAG=${{ github.ref_name }}
+          docker push quay.io/${{ secrets.OPENSHIFT_NAMESPACE }}/my-node-app:$IMAGE_TAG
+
+      - name: Deploy to OpenShift
+        run: |
+          oc login ${{ secrets.OPENSHIFT_API_URL }} --token=${{ secrets.OPENSHIFT_TOKEN }}
+          IMAGE_TAG=${{ github.ref_name }}
+
+          if [ "$IMAGE_TAG" = "dev" ]; then
+            oc apply -f .openshift/deployment-dev.yml
+          elif [ "$IMAGE_TAG" = "stage" ]; then
+            oc apply -f .openshift/deployment-stage.yml
+          elif [ "$IMAGE_TAG" = "main" ]; then
+            oc apply -f .openshift/deployment-prod.yml
+          fi

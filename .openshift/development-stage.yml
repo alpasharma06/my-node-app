@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-node-app-stage
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: my-node-app-stage
+  template:
+    metadata:
+      labels:
+        app: my-node-app-stage
+    spec:
+      containers:
+        - name: my-node-app
+          image: quay.io/<namespace>/my-node-app:stage
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-node-app-stage
+spec:
+  selector:
+    app: my-node-app-stage
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: my-node-app-stage
+spec:
+  to:
+    kind: Service
+    name: my-node-app-stage
