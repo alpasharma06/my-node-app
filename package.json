@@ -1,0 +1,20 @@
+{
+  "name": "my-node-app",
+  "version": "1.0.0",
+  "description": "Node openshift app",
+  "homepage": "https://github.com/alpasharma06/my-node-app#readme",
+  "bugs": {
+    "url": "https://github.com/alpasharma06/my-node-app/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alpasharma06/my-node-app.git"
+  },
+  "license": "ISC",
+  "author": "Alpa Sharma",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
